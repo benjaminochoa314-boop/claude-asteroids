@@ -9,13 +9,7 @@ const H = 600;
 const keys = {};
 const justPressed = {};
 
-window.addEventListener('keydown', e => {
-  justPressed[e.code] = !keys[e.code];
-  keys[e.code] = true;
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code))
-    e.preventDefault();
-});
-window.addEventListener('keyup', e => { keys[e.code] = false; });
+
 
 function pressed(code) {
   const val = justPressed[code];
@@ -38,7 +32,6 @@ class Bullet {
     this.vx = Math.cos(angle) * SPEED;
     this.vy = Math.sin(angle) * SPEED;
     this.ttl  = 1.1;
-    this.radius = 2;
     this.dead = false;
   }
 
@@ -119,6 +112,22 @@ class Asteroid {
 }
 
 // ── Ship ──────────────────────────────────────────────────────────────────────
+const SHIP_IMG = new Image();
+SHIP_IMG.src = 'img/nave-fox-transparente.png';
+const SHIP_WIDTH = 80;   // envergadura en pantalla (px)
+
+// Dibuja la nave centrada en el origen y mirando hacia +x.
+// En la imagen el morro apunta hacia abajo, por eso se gira -90°.
+function drawShipSprite(width) {
+  if (!SHIP_IMG.naturalWidth) return;   // aún cargando o no disponible
+  const height = width * SHIP_IMG.naturalHeight / SHIP_IMG.naturalWidth;
+  ctx.save();
+  ctx.rotate(-Math.PI / 2);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(SHIP_IMG, -width / 2, -height / 2, width, height);
+  ctx.restore();
+}
+
 class Ship {
   constructor() { this.reset(); }
 
@@ -128,7 +137,7 @@ class Ship {
     this.angle  = -Math.PI / 2;
     this.vx     = 0;
     this.vy     = 0;
-    this.radius = 12;
+    this.radius = 16;
     this.thrusting     = false;
     this.invincible    = 3;
     this.shootCooldown = 0;
@@ -162,9 +171,13 @@ class Ship {
   tryShoot() {
     if (this.shootCooldown > 0 || this.dead) return [];
     this.shootCooldown = 0.2;
-    const NOSE = 21;
-    const ox = this.x + Math.cos(this.angle) * NOSE;
-    const oy = this.y + Math.sin(this.angle) * NOSE;
+    // Punta del morro en coordenadas locales (por la perspectiva no está centrada)
+    const NOSE_X = 21;
+    const NOSE_Y = -9.5;
+    const cos = Math.cos(this.angle);
+    const sin = Math.sin(this.angle);
+    const ox = this.x + cos * NOSE_X - sin * NOSE_Y;
+    const oy = this.y + sin * NOSE_X + cos * NOSE_Y;
     return [new Bullet(ox, oy, this.angle)];
   }
 
@@ -176,28 +189,20 @@ class Ship {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth   = 1.5;
-    ctx.lineJoin    = 'round';
 
-    // Silueta clásica: triángulo con muesca trasera
-    ctx.beginPath();
-    ctx.moveTo( 20,  0);   // nariz
-    ctx.lineTo(-12, -9);   // ala izquierda
-    ctx.lineTo( -7,  0);   // muesca trasera
-    ctx.lineTo(-12,  9);   // ala derecha
-    ctx.closePath();
-    ctx.stroke();
-
-    // Llama del propulsor
+    // Llama del propulsor (se dibuja antes para que quede bajo el casco)
     if (this.thrusting && Math.random() > 0.35) {
       ctx.beginPath();
-      ctx.moveTo(-8, -4);
-      ctx.lineTo(-8 - rand(6, 14), 0);
-      ctx.lineTo(-8,  4);
+      ctx.moveTo(-14, -7);
+      ctx.lineTo(-17 - rand(10, 18), -2.5);
+      ctx.lineTo(-14,  2);
       ctx.strokeStyle = 'rgba(255, 130, 0, 0.85)';
+      ctx.lineWidth   = 2;
+      ctx.lineJoin    = 'round';
       ctx.stroke();
     }
+
+    drawShipSprite(SHIP_WIDTH);
 
     ctx.restore();
   }
@@ -355,16 +360,7 @@ function drawLifeIcon(x, y) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(-Math.PI / 2);
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth   = 1.2;
-  ctx.lineJoin    = 'round';
-  ctx.beginPath();
-  ctx.moveTo( 9,  0);
-  ctx.lineTo(-6, -5);
-  ctx.lineTo(-3,  0);
-  ctx.lineTo(-6,  5);
-  ctx.closePath();
-  ctx.stroke();
+  drawShipSprite(30);
   ctx.restore();
 }
 
@@ -379,7 +375,7 @@ function drawHUD() {
   ctx.fillText(`NIVEL ${level}`, W / 2, 26);
 
   for (let i = 0; i < lives; i++)
-    drawLifeIcon(W - 16 - i * 22, 18);
+    drawLifeIcon(W - 24 - i * 34, 20);
 
 }
 
