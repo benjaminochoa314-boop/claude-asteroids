@@ -47,3 +47,4 @@ Luego visita `http://localhost:3000`.
 - 3 vidas con invencibilidad temporal al reaparecer (parpadeo)
 - Asteroides se parten en fragmentos más pequeños al ser destruidos
 - Partículas de explosión al destruir asteroides
+- Power-up de disparo triple: una vez en cada nivel, un asteroide al azar suelta un ícono azul de pistola con "x3". Recógelo con la nave antes de 10 s para disparar 3 balas en abanico durante 10 s (se pierde al morir)

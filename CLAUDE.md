@@ -18,7 +18,7 @@ There is no build step, linter or test suite. `node --check game.js` catches syn
 
 ## Architecture
 
-`game.js` is one global scope, divided by `// ── Section ──` banners: input, utils, entity classes (`Bullet`, `Asteroid`, `Ship`, `Particle`), game state, update, draw, loop.
+`game.js` is one global scope, divided by `// ── Section ──` banners: input, utils, entity classes (`Bullet`, `Asteroid`, `GunPickup`, `Ship`, `Particle`), game state, update, draw, loop.
 
 - **Loop**: `requestAnimationFrame` → `update(dt)` → `draw()`. `dt` is in seconds, capped at 0.05.
 - **State**: module-level `let` variables, reset by `initGame()`. `state` is `'playing' | 'dead' | 'gameover'`, and each branch of `update()` chooses which entity arrays keep moving. In `'dead'`, bullets are frozen but still drawn.
